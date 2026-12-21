@@ -119,27 +119,7 @@ ctx.globalCompositeOperation='destination-in'
 ctx.fillStyle=fade
 ctx.fillRect(0,0,1095,600)
 ctx.restore()
-const glitch=$('#mountains .projection')
-// One composited layer for the fragmented edges.
-const hiker=$('#mountains .figure img')
-hiker.decode().then(()=>{
- const strip=document.createElement('canvas')
- strip.width=800;strip.height=640
- const g=strip.getContext('2d')
- g.filter='url(#trek-orange)'
- g.drawImage(hiker,100,0,600,1066)
- g.filter='none'
- const still=document.createElement('canvas')
- still.width=800;still.height=640
- const ink=still.getContext('2d')
- for(let i=0;i<46;i++){
-  const y=rand()*586,h=rand()**3*42+2,x=(rand()-.5)*240
-  ink.drawImage(strip,0,y,800,h,x,y,800,h)
- }
- glitch.append(still)
-})
-new IntersectionObserver(([entry])=>entry.target.classList.toggle('playing',entry.isIntersecting)).observe($('.print'))
-
+import './leisure.js'
 // Three readable positions, with one card passing behind the shoulder per turn.
 const orbit=$('.orbit'),cards=[...orbit.querySelectorAll('a')]
 let position=0,elapsed=0,previous=0,raf=0,visible=false

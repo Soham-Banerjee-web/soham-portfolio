@@ -3,22 +3,17 @@ let g,ridge,hiker,art,bike,bg
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function txt(s,x,y,f,c,spacing=0){g.fillStyle=c;g.font=f;g.letterSpacing=spacing+'px';g.fillText(s,x,y);g.letterSpacing='0px'}
 const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>clamp(t)**2*(3-2*clamp(t))
-const revealSeconds=2.8
-let eyeProgress=0
-function trek(t,clock,dt,rectOnScreen){
- // Wait until the whole panorama is visible, even when jumping to the section.
- const eyeY=rectOnScreen.top+rectOnScreen.height*(255-19*t)/810
- const radius=rectOnScreen.height*82/810
- if(quiet.matches)eyeProgress=1
- else if(eyeY+radius<0 || eyeY-radius>innerHeight)eyeProgress=0
- else if(eyeY+radius<=innerHeight && eyeY-radius>=0)
-  eyeProgress=clamp(eyeProgress+dt/revealSeconds)
+function trek(t,clock,rectOnScreen){
+ // Track the panorama's actual vertical position as the portrait moves.
+ const cy=255-19*t
+ const eyePosition=(rectOnScreen.top+rectOnScreen.height*cy/810)/innerHeight
+ const reveal=quiet.matches?1:ease((.92-eyePosition)/.39)
  rect(0,0,W,H,'#101112')
  g.globalAlpha=.66;g.drawImage(ridge,-80-50*t,-28,1620,912);g.globalAlpha=1
  let bg=g.createLinearGradient(0,0,1040,0);bg.addColorStop(0,'#0a0b0dfc');bg.addColorStop(.5,'#0b0c0fda');bg.addColorStop(1,'#09090b00');rect(0,0,W,H,bg)
  let z=1.55+.21*t,x=1035-415*z-18*t,y=275-126*z-19*t
  g.drawImage(hiker,x,y,hiker.width*z,hiker.height*z)
- let reveal=ease(eyeProgress),fade=ease((t-.86)/.14),w=153+194*reveal-60*fade,h=41+27*reveal,mid=1028-15*t,cy=255-19*t
+ const w=153+194*reveal,h=41+27*reveal,mid=1028-15*t
  g.save();g.translate(mid,cy);g.rotate(-.033)
  function pano(dx=0){g.drawImage(art,-351-82*t+6*Math.sin(clock)+dx,-116,786,262)}
  g.beginPath();g.rect(-w,-h,w*2,h*2);g.clip();pano();g.restore()
@@ -86,7 +81,7 @@ function frame(now){
   const view=mobile?810:Math.min(1440,810*r.width/r.height)
   const left=mobile?630:1440-view
   g.setTransform(width/view,0,0,height/810,-left*width/view,0)
-  if(hiking)trek(t,clock,dt,r)
+  if(hiking)trek(t,clock,r)
   else ride(t,clock)
  }
  if(!quiet.matches)request()
@@ -96,7 +91,6 @@ const visible=new IntersectionObserver(entries=>{
   if(e.isIntersecting)active.add(e.target)
   else {
    active.delete(e.target)
-   if(e.target===scenes[0])eyeProgress=0
   }
  }
  request()
